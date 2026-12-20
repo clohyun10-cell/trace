@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="동아리한마당 체험 부스 D-TRACE용 디지털 포렌식 가상 사건 체험 웹앱" />
+  <title>D-TRACE // 유출된 리허설 영상의 비밀</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322d3ee' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       COMPACT PERSISTENT HEADER & PROGRESS BAR (0% ON START)
+  ========================================================== -->
+  <header id="app-header" class="app-header no-print">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-brand">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <span class="brand-accent">D-TRACE</span>
+          <span class="topbar-sep">|</span>
+          <span class="mono case-chip" id="top-case-id">CASE #2026-FES-04</span>
+        </div>
+        <div class="investigator-pill" id="top-investigator-pill" hidden>
+          <span id="top-investigator-name">명예 수사관</span>
+        </div>
+      </div>
+
+      <div class="topbar-center" id="topbar-live-metrics" hidden>
+        <div class="status-pill" id="timer-pill" title="제한 시간 5분">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+          </svg>
+          <span class="mono" id="timer-display">00:00</span>
+          <span class="timer-guide">/ 05:00</span>
+        </div>
+        <div class="status-pill evidence-pill">
+          <span>증거</span>
+          <strong class="mono" id="evidence-counter">0 / 4</strong>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" id="btn-open-concepts" class="btn btn-outline btn-xs">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          <span>개념 사전</span>
+        </button>
+        <button type="button" id="btn-open-hint" class="btn btn-outline btn-xs" hidden>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          <span>힌트</span>
+        </button>
+        <button type="button" id="btn-reset-top" class="btn btn-ghost btn-xs" hidden>
+          <span>처음으로</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="progress-shell" aria-label="체험 진행 단계">
+      <div class="progress-inline">
+        <span class="tag tag-cyan mono" id="progress-step-badge">STEP 1 / 6</span>
+        <ol class="stepper-list" id="stepper-list"></ol>
+        <div class="progress-right-pack">
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-role">
+            <div class="progress-fill" id="progress-bar-fill" style="width: 0%;"></div>
+          </div>
+          <span class="mono progress-pct" id="progress-pct-text">0%</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       STEP 1: 시작 화면
+  ========================================================== -->
+  <section id="view-start" class="view active" aria-label="1단계 시작 화면">
+    <div class="screen-shell screen-center">
+      <div class="start-hero">
+        <span class="tag tag-cyan mono">DIGITAL CRIME SCENE · 제한 시간 5분</span>
+        <h1 class="brand-title">유출된 리허설 영상의 비밀</h1>
+        <p class="intro-subtitle">디지털 흔적을 추적해 비공개 영상 유출의 원인과 설정 변경자를 밝혀내세요.</p>
+      </div>
+
+      <div class="start-grid">
+        <article class="card">
+          <h2 class="card-title-sm">수사 절차</h2>
+          <div class="howto-steps">
+            <div class="howto-step">
+              <span class="step-num">1</span>
+              <span><strong>사건 · 용의자 확인</strong> — 배경과 담당자 3명 파악</span>
+            </div>
+            <div class="howto-step">
+              <span class="step-num">2</span>
+              <span><strong>디지털 증거 분석</strong> — 해시·로그·대화·권한 4종 조사</span>
+            </div>
+            <div class="howto-step">
+              <span class="step-num">3</span>
+              <span><strong>최종 추리 · 인증서</strong> — 3문항 해결 후 수사관 인증</span>
+            </div>
+          </div>
+        </article>
+
+        <aside class="card">
+          <h2 class="card-title-sm">수사관 입장</h2>
+          <form id="start-form" autocomplete="off">
+            <label for="investigator-name" class="input-label">이름 <span class="text-muted small">(선택)</span></label>
+            <input
+              type="text"
+              id="investigator-name"
+              class="text-input"
+              placeholder="미입력 시 '명예 수사관'"
+              maxlength="12"
+            />
+            <button type="submit" id="btn-start-investigation" class="btn btn-primary btn-block">
+              <span>수사 시작하기</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7"/>
+              </svg>
+            </button>
+          </form>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       STEP 2: 사건 소개
+  ========================================================== -->
+  <section id="view-case" class="view" aria-label="2단계 사건 소개">
+    <div class="screen-shell">
+      <div class="view-head">
+        <div>
+          <h2>사건 개요</h2>
+          <p id="case-detail-title">유출된 리허설 영상의 비밀</p>
+        </div>
+        <span class="tag tag-danger">긴급 수사</span>
+      </div>
+
+      <div class="screen-body case-layout">
+        <article class="card case-main-card">
+          <div class="card-label">사건 배경</div>
+          <div class="case-background-list" id="case-background-list"></div>
+
+          <div class="case-meta-grid">
+            <div class="meta-item">
+              <span class="meta-label">발생 시각</span>
+              <span class="meta-val" id="case-detail-time"></span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">유출 경로</span>
+              <span class="meta-val" id="case-detail-channel"></span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">핵심 분석</span>
+              <span class="meta-val accent-warn" id="case-detail-focus"></span>
+            </div>
+          </div>
+        </article>
+
+        <aside class="objectives-box">
+          <div class="card-label">수사 목표</div>
+          <ol class="objectives-list" id="case-objectives-list"></ol>
+        </aside>
+      </div>
+
+      <div class="step-nav-footer">
+        <button type="button" class="btn btn-outline" id="btn-case-prev">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M19 12H5M11 19l-7-7 7-7"/></svg>
+          <span>이전</span>
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-case-next">
+          <span>용의자 확인</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       STEP 3: 용의자 확인 (진술 바로 표시)
+  ========================================================== -->
+  <section id="view-suspects" class="view" aria-label="3단계 용의자 확인">
+    <div class="screen-shell">
+      <div class="view-head">
+        <div>
+          <h2>용의자 확인</h2>
+          <p>담당 업무·계정과 각자의 진술을 확인하세요.</p>
+        </div>
+        <span class="tag tag-amber">용의자 3명</span>
+      </div>
+
+      <div class="screen-body suspects-grid" id="suspects-list-container"></div>
+
+      <div class="step-nav-footer">
+        <button type="button" class="btn btn-outline" id="btn-suspects-prev">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M19 12H5M11 19l-7-7 7-7"/></svg>
+          <span>이전</span>
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-suspects-next">
+          <span>증거 분석 시작</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       STEP 4: 디지털 증거 분석 (좌측 선택 · 우측 상세 · 노스크롤)
+  ========================================================== -->
+  <section id="view-evidence" class="view" aria-label="4단계 디지털 증거 분석">
+    <div class="screen-shell">
+      <div class="view-head">
+        <div>
+          <h2>디지털 증거 분석</h2>
+          <p>왼쪽 증거 4개를 모두 눌러 기록을 확인하세요. <span class="virtual-inline">(가상 데이터)</span></p>
+        </div>
+        <div class="view-head-actions">
+          <button type="button" class="btn btn-emerald btn-xs" id="btn-return-to-quiz" hidden>
+            <span>추리 문제로 복귀</span>
+          </button>
+          <span class="tag tag-cyan mono" id="evidence-step-badge">0 / 4 확인</span>
+        </div>
+      </div>
+
+      <div class="screen-body evidence-split">
+        <div class="evidence-rail">
+          <div class="evidence-nav-list" id="evidence-cards-grid" role="list" aria-label="디지털 증거 목록"></div>
+          <div id="evidence-gate-status" class="evidence-gate-mini" role="status" aria-live="polite"></div>
+        </div>
+
+        <div id="evidence-detail-viewer" class="evidence-detail-viewer" aria-live="polite"></div>
+      </div>
+
+      <div class="step-nav-footer">
+        <button type="button" class="btn btn-outline" id="btn-evidence-prev">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M19 12H5M11 19l-7-7 7-7"/></svg>
+          <span>이전</span>
+        </button>
+        <button type="button" class="btn btn-emerald" id="btn-evidence-next" disabled>
+          <span>최종 추리 이동</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       STEP 5: 최종 추리 문제 (문항 탭 전환 + 증거 빠른 보기 버튼)
+  ========================================================== -->
+  <section id="view-quiz" class="view" aria-label="5단계 최종 추리 문제">
+    <div class="screen-shell">
+      <div class="view-head">
+        <div>
+          <h2>최종 추리</h2>
+          <p>3개 문항을 모두 선택한 뒤 제출하세요.</p>
+        </div>
+        <div class="view-head-actions">
+          <button type="button" class="btn btn-outline btn-xs" id="btn-quick-evidence">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>증거 다시 보기</span>
+          </button>
+          <span class="tag tag-cyan mono" id="quiz-progress-badge">0 / 3 선택</span>
+        </div>
+      </div>
+
+      <form id="final-report-form" class="screen-body quiz-body">
+        <div class="quiz-tab-bar" id="quiz-tab-bar" role="tablist" aria-label="추리 문항 선택"></div>
+        <div id="quiz-active-panel" class="quiz-active-panel"></div>
+      </form>
+
+      <div class="step-nav-footer">
+        <button type="button" class="btn btn-outline" id="btn-quiz-prev">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M19 12H5M11 19l-7-7 7-7"/></svg>
+          <span>증거 분석</span>
+        </button>
+        <div class="quiz-footer-right">
+          <button type="button" class="btn btn-outline" id="btn-quiz-prev-q">이전 문항</button>
+          <button type="button" class="btn btn-primary" id="btn-quiz-next-q">다음 문항</button>
+          <button type="button" id="btn-submit-quiz" class="btn btn-emerald" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+            <span>답안 제출</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       STEP 6: 결과 및 반전 해설 (4-TAB 노스크롤 대시보드)
+  ========================================================== -->
+  <section id="view-result" class="view" aria-label="6단계 결과 및 해설">
+    <div class="screen-shell result-shell">
+      <div class="result-top-bar no-print">
+        <div class="result-verdict">
+          <span class="tag tag-emerald mono" id="result-hero-badge">CASE SOLVED</span>
+          <h2 id="result-main-heading">사건 해결 성공!</h2>
+        </div>
+        <div class="result-mini-stats" id="result-stats-grid"></div>
+        <div class="result-top-actions">
+          <button type="button" class="btn btn-outline btn-xs" id="btn-result-retry-quiz">다시 풀기</button>
+          <button type="button" class="btn btn-primary btn-xs" id="btn-restart-booth">처음으로</button>
+        </div>
+      </div>
+
+      <div class="result-tabs no-print" role="tablist" aria-label="결과 섹션 전환">
+        <button type="button" class="result-tab-btn is-active" data-result-tab="grading" role="tab" aria-selected="true">채점 결과</button>
+        <button type="button" class="result-tab-btn" data-result-tab="twist" role="tab" aria-selected="false">반전 해설</button>
+        <button type="button" class="result-tab-btn" data-result-tab="timeline" role="tab" aria-selected="false">사건 타임라인</button>
+        <button type="button" class="result-tab-btn" data-result-tab="certificate" role="tab" aria-selected="false">수사관 인증서</button>
+      </div>
+
+      <div class="screen-body result-panels">
+        <!-- Tab 1: Grading -->
+        <div class="result-panel is-active no-print" id="panel-result-grading" role="tabpanel">
+          <div id="result-grading-locked" class="result-lock-card" hidden>
+            <span class="tag tag-amber mono">채점 결과 비공개</span>
+            <h3 id="result-lock-title">3문항 중 일부 오답이 있습니다</h3>
+            <p class="result-lock-desc">
+              스스로 다시 추리해 볼 수 있도록 문항별 정답과 해설은 비공개 상태입니다.
+            </p>
+            <div class="result-lock-actions">
+              <button type="button" class="btn btn-primary" id="btn-lock-retry">증거 보고 다시 풀기</button>
+              <button type="button" class="btn btn-outline" id="btn-reveal-grading">채점 결과 · 해설 공개하기</button>
+            </div>
+          </div>
+          <div class="grading-grid" id="result-grading-list"></div>
+        </div>
+
+        <!-- Tab 2: Twist & Caution -->
+        <div class="result-panel no-print" id="panel-result-twist" role="tabpanel">
+          <div class="result-lock-card result-tab-lock" data-tab-lock hidden>
+            <span class="tag tag-amber mono">해설 비공개</span>
+            <h3>채점 결과를 공개하면 반전 해설을 볼 수 있습니다</h3>
+            <div class="result-lock-actions">
+              <button type="button" class="btn btn-primary btn-lock-retry-any">다시 풀기</button>
+              <button type="button" class="btn btn-outline btn-reveal-any">채점 결과 · 해설 공개하기</button>
+            </div>
+          </div>
+          <div id="result-twist-content" class="result-unlocked-wrap">
+            <blockquote class="key-quote-banner" id="result-key-quote"></blockquote>
+            <div class="twist-two-col">
+              <article class="card">
+                <div class="card-label">사건 정리</div>
+                <div class="narrative-list" id="result-narrative-list"></div>
+              </article>
+              <article class="caution-card">
+                <div class="card-label accent-warn">사실과 의도의 구분</div>
+                <div class="caution-points-stack" id="result-caution-section"></div>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Timeline & Security Lesson -->
+        <div class="result-panel no-print" id="panel-result-timeline" role="tabpanel">
+          <div class="result-lock-card result-tab-lock" data-tab-lock hidden>
+            <span class="tag tag-amber mono">타임라인 비공개</span>
+            <h3>채점 결과를 공개하면 사건 타임라인을 볼 수 있습니다</h3>
+            <div class="result-lock-actions">
+              <button type="button" class="btn btn-primary btn-lock-retry-any">다시 풀기</button>
+              <button type="button" class="btn btn-outline btn-reveal-any">채점 결과 · 해설 공개하기</button>
+            </div>
+          </div>
+          <div id="result-timeline-content" class="result-unlocked-wrap">
+            <div class="timeline-grid" id="result-timeline"></div>
+            <div class="security-callout">
+              <span class="tag tag-amber">보안 교훈</span>
+              <p id="result-security-lesson"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Certificate (Always print target) -->
+        <div class="result-panel print-only-cert" id="panel-result-certificate" role="tabpanel">
+          <div class="cert-toolbar no-print">
+            <span class="mono small text-muted" id="cert-booth-code">부스 확인 ID: DT-2026-0000</span>
+            <div class="cert-actions">
+              <button type="button" id="btn-download-cert" class="btn btn-primary btn-xs">PNG 저장</button>
+              <button type="button" id="btn-print-cert" class="btn btn-outline btn-xs">인쇄</button>
+            </div>
+          </div>
+
+          <div id="certificate-card" class="certificate-card">
+            <div class="cert-border-inner">
+              <div class="cert-top-row">
+                <div class="cert-issuer">
+                  <span class="cert-issuer-en">TEAM D-TRACE · DIGITAL FORENSICS LAB</span>
+                  <span class="cert-issuer-ko">동아리한마당 체험 부스 D-TRACE</span>
+                </div>
+                <div class="cert-serial mono" id="cert-serial">DT-2026-0000</div>
+              </div>
+
+              <div class="cert-mid-row">
+                <div class="cert-title-col">
+                  <p class="cert-en-title">CERTIFICATE OF ACHIEVEMENT</p>
+                  <h3 class="cert-ko-title">명예 디지털 포렌식 수사관 인증서</h3>
+                  <p class="cert-body">
+                    <strong>동아리한마당 체험 부스 D-TRACE</strong>에서 가상 사건 <strong>「유출된 리허설 영상의 비밀」</strong>의 디지털 증거를 분석하여 진실을 규명하였기에 본 인증서를 수여합니다.
+                  </p>
+                </div>
+                <div class="cert-recipient-col">
+                  <span class="cert-label">수사관 성명</span>
+                  <div class="cert-name" id="cert-name">명예 수사관</div>
+                  <div class="cert-rank-badge" id="cert-rank-badge">S급 수석 포렌식 수사관</div>
+                </div>
+              </div>
+
+              <div class="cert-metrics-row">
+                <div class="cert-metric">
+                  <span class="cert-metric-label">소요 시간</span>
+                  <strong class="mono" id="cert-time">00:00</strong>
+                </div>
+                <div class="cert-metric">
+                  <span class="cert-metric-label">확인 증거</span>
+                  <strong class="mono" id="cert-evidence">4 / 4</strong>
+                </div>
+                <div class="cert-metric">
+                  <span class="cert-metric-label">정답률</span>
+                  <strong class="mono" id="cert-accuracy">100%</strong>
+                </div>
+                <div class="cert-metric">
+                  <span class="cert-metric-label">발급일</span>
+                  <strong class="mono" id="cert-date">2026-10-24</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MODAL: 핵심 정보 개념 사전 (3열 한눈에 보기)
+  ========================================================== -->
+  <div id="modal-concepts" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="concepts-modal-title" hidden>
+    <div class="modal-dialog modal-dialog-xl">
+      <div class="modal-header">
+        <h3 id="concepts-modal-title">핵심 정보 개념 사전</h3>
+        <button type="button" class="icon-close-btn" id="btn-close-concepts" aria-label="닫기">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="modal-concepts-list" class="concepts-modal-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: 수사 힌트 (버튼 클릭 시 공개)
+  ========================================================== -->
+  <div id="modal-hint" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hint-modal-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="hint-modal-title">수사 힌트</h3>
+        <button type="button" class="icon-close-btn" id="btn-close-hint" aria-label="닫기">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="hint-list" class="hint-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: 증거 빠른 보기 (추리 중 1클릭 참조)
+  ========================================================== -->
+  <div id="modal-quick-ev" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="quick-ev-modal-title" hidden>
+    <div class="modal-dialog modal-dialog-lg">
+      <div class="modal-header">
+        <h3 id="quick-ev-modal-title">증거 빠른 보기</h3>
+        <button type="button" class="icon-close-btn" id="btn-close-quick-ev" aria-label="닫기">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="quick-ev-tabs" id="quick-ev-tabs"></div>
+        <div id="quick-ev-content" class="quick-ev-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/certificate.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
